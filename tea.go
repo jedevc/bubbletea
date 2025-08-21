@@ -378,6 +378,16 @@ func (p *Program) disableMouse() {
 	p.renderer.disableMouseSGRMode()
 }
 
+func (p *Program) enableMouse() {
+	if p.startupOptions&withMouseCellMotion != 0 {
+		p.renderer.enableMouseCellMotion()
+		p.renderer.enableMouseSGRMode()
+	} else if p.startupOptions&withMouseAllMotion != 0 {
+		p.renderer.enableMouseAllMotion()
+		p.renderer.enableMouseSGRMode()
+	}
+}
+
 // eventLoop is the central message loop. It receives and handles the default
 // Bubble Tea messages, update the model and triggers redraws.
 func (p *Program) eventLoop(model Model, cmds chan Cmd) (Model, error) {
@@ -869,6 +879,7 @@ func (p *Program) RestoreTerminal() error {
 	if p.reportFocus {
 		p.renderer.enableReportFocus()
 	}
+	p.enableMouse()
 
 	// If the output is a terminal, it may have been resized while another
 	// process was at the foreground, in which case we may not have received
